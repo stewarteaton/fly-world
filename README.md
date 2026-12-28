@@ -1,6 +1,9 @@
 # Fly World
 
-Isthmus: a browser flight sim over the real geography of Central America. 14 airports, no API keys needed.
+A browser flight sim over real geography. Pick two of 14 Central American cities, take off, and fly between them over
+real terrain, satellite imagery and 2.3 million real building footprints. No API keys needed.
+
+![Flying over the Panama City waterfront](docs/screenshot.jpg)
 
     npm install
     npm run dev      # then open the printed URL
@@ -20,18 +23,24 @@ Press H in flight for the controls.
 | `src/world.js` | Cesium globe, imagery, labels, aircraft, cameras. Uses `src/runways.js` and `src/clouds.js`. |
 | `src/hud.js`, `src/sound.js`, `src/main.js` | Instruments, audio, menu and game loop. |
 
-## Data and licences
+## Data and credits
 
-- Elevation: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), about 30 m, open data with attribution.
-- Imagery: [Sentinel-2 cloudless 2020](https://s2maps.eu) by EOX, 10 m per pixel. CC BY-NC-SA 4.0: **non-commercial use only**.
-  To sell or monetise this, change the imagery URL in `src/world.js` to a source you have licensed.
-- Buildings: [Overture Maps](https://overturemaps.org) 2026-12-16 (OpenStreetMap, Microsoft, Google), ODbL. Rebuild with `scripts/buildings.py`.
-  Footprints are real. Heights are surveyed for about 59,000 buildings, mostly in Panama City; the rest are estimated from size.
-- Optional sharper imagery: Esri World Imagery. Get a free key at <https://location.arcgis.com>, copy `.env.example`
-  to `.env.local`, paste the key and restart `npm run dev`. The key is visible to anyone who can open the page, so
-  restrict it to your own site address before publishing.
-- Airports and runways: [OurAirports](https://ourairports.com/data/), public domain. Rebuild with `scripts/airports.py`.
-- Engine and aircraft model: [CesiumJS](https://github.com/CesiumGS/cesium), Apache 2.0.
+Terrain, imagery, buildings and airports all come from open or free sources. The game shows the required credits on
+screen while you fly; keep them there. Full details and licences are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The satellite photo is real; runway paint, clouds, building colours and windows, and the fine ground grain seen up close are generated.
-Not for real navigation.
+- **Non-commercial only as it stands:** the Sentinel-2 imagery is licensed CC BY-NC-SA 4.0. To use the game
+  commercially, change the imagery URL in `src/world.js` to a source you have licensed.
+- **Real:** terrain, imagery, building footprints, and runway positions and lengths.
+- **Estimated or made up:** the heights of most buildings (about 59,000 of 2.3 million are recorded, mostly in Panama
+  City), building colours and windows, runway paint and clouds.
+- **Not for real navigation.**
+
+### Optional: sharper imagery
+
+Get a free Esri key with basemap access at <https://location.arcgis.com>, copy `.env.example` to `.env.local`, paste the
+key and restart `npm run dev`. Anyone who can open a hosted copy of the game can read the key, so restrict it to your
+site's address before publishing.
+
+### Rebuilding the data
+
+`scripts/airports.py` rebuilds the airport list and `scripts/buildings.py` the building files. Usage is at the top of each.
