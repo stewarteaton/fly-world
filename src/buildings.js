@@ -1,9 +1,10 @@
 // Real building footprints (Overture Maps) as lit, windowed boxes, streamed in 0.01 degree cells around the aircraft.
-import airports from './airports.json' with { type: 'json' };
+import airports from './airports.js';
 import { height, heightNow } from './elevation.js';
 import { EARTH, RAD, distance, offset } from './physics.js';
 
 const NEAR = 5500, K = EARTH * RAD;
+const centre = (i, j) => ({ lat: (i + 0.5) / 100, lon: (j + 0.5) / 100 });
 const REC = 6; // uint16 per building: x, y, length, width, height (dm), angle
 
 /** Decode one building relative to its cell's south-west corner, in metres. */
@@ -36,7 +37,7 @@ function facade() {
 let facadeUri;
 
 /** Build a binary glTF: one mesh with a wall part (windows) and a roof part (plain). */
-export function toGlb(list) {
+function toGlb(list) {
   const n = list.length, nv = n * 20;
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), col = new Uint8Array(nv * 4), uv = new Float32Array(nv * 2);
   const wall = new Uint32Array(n * 24), roof = new Uint32Array(n * 6);
@@ -122,7 +123,7 @@ export function createBuildings(scene) {
 
   async function add(key, i, j, { index, data }) {
     const cell = { i, j }; cells.set(key, cell);
-    const lat = i / 100, lon = j / 100, cos = Math.cos((lat + 0.005) * RAD), [first, count] = index[key];
+    const lat = i / 100, lon = j / 100, cos = Math.cos(centre(i, j).lat * RAD), [first, count] = index[key];
     // Heights come from the same tiles as the drawn terrain, so buildings sit on it.
     await Promise.all([0, 0.01].flatMap((a) => [0, 0.01].map((b) => height(lat + a, lon + b))));
     const list = [];
@@ -149,7 +150,7 @@ export function createBuildings(scene) {
     if ((clock += dt) < 0.12) return;
     clock = 0;
     for (const [key, c] of cells) {
-      if (distance(p, { lat: c.i / 100 + 0.005, lon: c.j / 100 + 0.005 }) > NEAR * 1.35) { if (c.model) scene.primitives.remove(c.model); cells.delete(key); }
+      if (distance(p, centre(c.i, c.j)) > NEAR * 1.35) { if (c.model) scene.primitives.remove(c.model); cells.delete(key); }
     }
     if (busy || p.alt - (heightNow(p.lat, p.lon) ?? 0) > 5000) return;
     // Look a little ahead, and load the nearest missing cell first
@@ -163,7 +164,7 @@ export function createBuildings(scene) {
       for (let i = ci - 5; i <= ci + 5; i++) for (let j = cj - 5; j <= cj + 5; j++) {
         const key = `${i},${j}`;
         if (!c.index[key] || cells.has(key)) continue;
-        const d = distance(at, { lat: i / 100 + 0.005, lon: j / 100 + 0.005 });
+        const d = distance(at, centre(i, j));
         if (d < NEAR && (!best || d < best.d)) best = { key, i, j, c, d };
       }
     }
@@ -180,5 +181,5 @@ export function createBuildings(scene) {
     return c.list.some((b) => hits(b, x, y, z));
   }
   const clear = () => { for (const c of cells.values()) if (c.model) scene.primitives.remove(c.model); cells.clear(); };
-  return { update, collide, clear, cells, stats: () => ({ cells: cells.size, buildings: [...cells.values()].reduce((n, c) => n + (c.list?.length ?? 0), 0) }) };
+  return { update, collide, clear, cells };
 }

@@ -1,6 +1,6 @@
 // Terrain heights from the AWS Terrain Tiles open dataset (Terrarium PNGs, no key).
 // One source feeds rendering, collision and the route profile, so they always agree.
-import airports from './airports.json' with { type: 'json' };
+import airports, { runwayFrame } from './airports.js';
 import { RAD, EARTH, clamp } from './physics.js';
 
 const URL_BASE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -61,20 +61,12 @@ function bilinear(h, u, v) { // u, v in 0..1 across the tile
     + (h[y1 * SIZE + x0] * (1 - fx) + h[y1 * SIZE + x1] * fx) * fy;
 }
 
-/** Position relative to a runway: metres along its centreline, metres to the side, and its length. */
-export function runwayFrame(ends, lat, lon) {
-  const [a, b] = ends, k = EARTH * RAD, c = Math.cos(a.lat * RAD);
-  const bx = (b.lon - a.lon) * k * c, by = (b.lat - a.lat) * k, length = Math.hypot(bx, by);
-  const px = (lon - a.lon) * k * c, py = (lat - a.lat) * k;
-  return { along: (px * bx + py * by) / length, side: (px * by - py * bx) / length, length };
-}
-
 // 30 m elevation data is lumpy at runway scale, so grade the ground to surveyed runway elevations.
 const FLAT = 170, BLEND = 700;
 export function grade(lat, lon, h) {
   for (const { ends } of airports) {
     if (Math.abs(lat - ends[0].lat) > 0.06 || Math.abs(lon - ends[0].lon) > 0.06) continue;
-    const { along, side, length } = runwayFrame(ends, lat, lon);
+    const { along, side, length } = runwayFrame(ends[0], lat, lon);
     const t = clamp(along, 0, length), d = Math.hypot(along - t, side);
     if (d > BLEND) continue;
     const s = clamp((d - FLAT) / (BLEND - FLAT), 0, 1), w = s * s * (3 - 2 * s);
@@ -85,7 +77,7 @@ export function grade(lat, lon, h) {
 }
 
 const REGION = { w: -93, e: -76, s: 6, n: 19 };
-export const nearAirports = (w, s, e, n) => airports.some(({ ends: [a] }) => a.lon > w - 0.06 && a.lon < e + 0.06 && a.lat > s - 0.06 && a.lat < n + 0.06);
+const nearAirports = (w, s, e, n) => airports.some(({ ends: [a] }) => a.lon > w - 0.06 && a.lon < e + 0.06 && a.lat > s - 0.06 && a.lat < n + 0.06);
 
 /** 65x65 height grid for one map tile, cut from a source tile two levels up (fewer downloads). */
 export async function heightGrid(x, y, level, n = 65) {
@@ -93,8 +85,7 @@ export async function heightGrid(x, y, level, n = 65) {
   const out = new Float32Array(n * n);
   if (level > 6 && (e < REGION.w || w > REGION.e || north < REGION.s || s > REGION.n)) return out;
   const z = clamp(level - 2, 0, MAX_Z), f = 2 ** (level - z), sx = Math.floor(x / f), sy = Math.floor(y / f);
-  let h;
-  try { h = await load(z, sx, sy); } catch { return out; }
+  const h = await load(z, sx, sy); // on failure Cesium keeps showing the coarser parent tile
   const check = nearAirports(w, s, e, north);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const gx = x + i / (n - 1), gy = y + j / (n - 1);

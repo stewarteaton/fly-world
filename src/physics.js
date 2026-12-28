@@ -3,14 +3,14 @@
 export const RAD = Math.PI / 180;
 export const EARTH = 6371000;
 const G = 9.81, MASS = 5500, WING = 28, POWER = 1.27e6, STATIC_THRUST = 22000;
-export const STALL = 15 * RAD;
+const STALL = 15 * RAD;
 export const GEAR_HEIGHT = 2.3;
 
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const len = (a) => Math.hypot(a[0], a[1], a[2]);
-export const norm = (a) => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+const norm = (a) => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
 const addTo = (a, b, k) => { a[0] += b[0] * k; a[1] += b[1] * k; a[2] += b[2] * k; };
 export const wrap = (d) => ((d + 540) % 360 + 360) % 360 - 180;
 
@@ -21,7 +21,7 @@ export function createPlane({ lat, lon, alt, heading = 0, speed = 0, onGround = 
     f: [s, c, 0], l: [-c, s, 0], u: [0, 0, 1],
     rates: [0, 0, 0], // roll right, pitch up, yaw right (rad/s)
     throttle, flaps: 0, brake: false, onGround, crashed: null, stalled: false,
-    elevator: 0, aileron: 0, rudder: 0, touchdown: null, alpha: 0,
+    elevator: 0, aileron: 0, rudder: 0, touchdown: null,
   };
 }
 
@@ -49,7 +49,6 @@ export function step(p, dt, ground) {
   const alpha = moving ? Math.atan2(-vu, vf) : 0;
   const beta = moving ? Math.atan2(-vl, Math.max(vf, 1)) : 0;
   const rho = 1.225 * Math.exp(-p.alt / 9000), qS = 0.5 * rho * V * V * WING;
-  p.alpha = alpha;
   p.stalled = !p.onGround && alpha > STALL;
 
   // Aerodynamic coefficients
@@ -99,15 +98,17 @@ export function step(p, dt, ground) {
   else p.onGround = false;
 }
 
+export function crash(p, reason) { p.crashed = reason; p.v = [0, 0, 0]; }
+
 function contact(p, dt, floor, groundRate) {
   const sink = groundRate - p.v[2], V = len(p.v), { roll, pitch } = attitude(p);
   if (!p.onGround) {
     p.touchdown = { sink, speed: V };
-    if (sink > 6) p.crashed = `Hit the ground at ${Math.round(sink * 197)} ft/min`;
-    else if (Math.abs(roll) > 25) p.crashed = 'Wingtip strike';
-    else if (pitch < -8) p.crashed = 'Nose-first landing';
-  } else if (V > 15 && groundRate > 8) p.crashed = 'Ran into rising ground';
-  if (p.crashed) { p.v = [0, 0, 0]; return; }
+    if (sink > 6) crash(p, `Hit the ground at ${Math.round(sink * 197)} ft/min`);
+    else if (Math.abs(roll) > 25) crash(p, 'Wingtip strike');
+    else if (pitch < -8) crash(p, 'Nose-first landing');
+  } else if (V > 15 && groundRate > 8) crash(p, 'Ran into rising ground');
+  if (p.crashed) return;
 
   p.onGround = true;
   p.alt = floor;

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlane, step, speed, attitude, autopilot, wrap, bearing, distance } from '../src/physics.js';
-import { grade, runwayFrame } from '../src/elevation.js';
-import airports from '../src/airports.json' with { type: 'json' };
+import { grade } from '../src/elevation.js';
+import airports, { runwayFrame } from '../src/airports.js';
 
 const run = (p, secs, ground, control = () => {}) => {
   for (let i = 0; i < secs * 60 && !p.crashed; i++) { control(p, i / 60); step(p, 1 / 60, ground); }
@@ -59,8 +59,9 @@ test('gentle touchdown lands and brakes to a stop; hard impact crashes', () => {
 
 test('runways are graded flat and airport data is sane', () => {
   for (const a of airports) {
-    const [p, q] = a.ends, r = runwayFrame(a.ends, q.lat, q.lon);
+    const [p, q] = a.ends, r = runwayFrame(p, q.lat, q.lon);
     assert.ok(r.length > 1300 && r.length < 3400, `${a.id} ${r.length}`);
+    assert.ok(p.opposite === q && Math.abs(wrap(p.heading - q.heading)) > 179.9);
     assert.ok(Math.abs(r.side) < 0.01 && Math.abs(distance(p, q) - r.length) < 5);
     assert.ok(Math.abs(grade(p.lat, p.lon, 9999) - p.elev) < 0.5);
   }

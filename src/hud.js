@@ -1,4 +1,4 @@
-import { attitude, speed, distance, wrap, RAD } from './physics.js';
+import { attitude, speed, distance, bearing, wrap, GEAR_HEIGHT, RAD } from './physics.js';
 import { onFinal } from './route.js';
 
 const $ = (id) => document.getElementById(id);
@@ -58,9 +58,9 @@ function drawProfile(route, p, done) {
 
 const set = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
 
-export function drawHud({ p, route, ground, warp, auto, view, target }) {
+export function drawHud({ p, route, ground, warp, cmd, view }) {
   const a = attitude(p), V = speed(p), left = distance(p, route.approach.end);
-  drawTape(a.heading, target);
+  drawTape(a.heading, cmd ? cmd.course : bearing(p, route.approach.end));
   drawLadder(a, view === 'cockpit');
   drawProfile(route, p, 1 - Math.min(1, left / route.total));
   // Indicated airspeed, so the numbers to fly by are the same at high-altitude airports
@@ -70,8 +70,8 @@ export function drawHud({ p, route, ground, warp, auto, view, target }) {
   set('cfg', [p.flaps ? `Flaps ${p.flaps}` : 'Flaps up', p.brake && 'Brakes'].filter(Boolean).join(', '));
   const fpm = Math.round(p.v[2] * FT * 60 / 50) * 50;
   set('vs', `${fpm > 0 ? '+' : ''}${fpm || 0} ft/min`);
-  set('agl', `${Math.max(0, Math.round((p.alt - ground - 2.3) * FT / 10) * 10)} above ground`);
-  set('flags', [auto && 'Autopilot', warp > 1 && `Time ×${warp}`].filter(Boolean).join('    '));
+  set('agl', `${Math.max(0, Math.round((p.alt - ground - GEAR_HEIGHT) * FT / 10) * 10)} above ground`);
+  set('flags', [cmd && 'Autopilot', warp > 1 && `Time ×${warp}`].filter(Boolean).join('    '));
   set('sFrom', route.from.city); set('sTo', `${route.to.city}, runway ${route.approach.end.name}`);
   const mins = V > 30 ? Math.round(left / V / 60) : null;
   set('sMid', `${Math.round(left / 1000)} km to go${mins ? `, ${mins} min` : ''}`);

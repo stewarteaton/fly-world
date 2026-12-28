@@ -16,7 +16,8 @@ Press H in flight for the controls.
 | `src/elevation.js` | Terrain heights for drawing, collision and planning; flattens ground at runways. |
 | `src/buildings.js` | 2.3 million building footprints as lit boxes, streamed around the aircraft, with collision. |
 | `src/route.js` | Terrain profile, choice of landing runway, autopilot guidance. |
-| `src/world.js` | Cesium globe, runways, labels, clouds, aircraft, cameras. |
+| `src/airports.js` | Airport list; every runway end knows its heading, length and opposite end. |
+| `src/world.js` | Cesium globe, imagery, labels, aircraft, cameras. Uses `src/runways.js` and `src/clouds.js`. |
 | `src/hud.js`, `src/sound.js`, `src/main.js` | Instruments, audio, menu and game loop. |
 
 ## Data and licences

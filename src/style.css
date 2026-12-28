@@ -23,7 +23,7 @@ fieldset input:checked + span { background: var(--paper); color: var(--ink); bor
 fieldset input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: 2px; }
 button { border: 0; background: var(--amber); color: var(--ink); font-weight: 700; padding: 14px 20px; cursor: pointer; border-radius: 3px; }
 button:hover { background: #ffc13d; }
-button:disabled { background: #405866; color: #c3d0d7; cursor: wait; }
+button:disabled, [inert] button { background: #405866; color: #c3d0d7; cursor: wait; }
 button.quiet { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px #5c7483; }
 #fly { margin-top: 10px; }
 

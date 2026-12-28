@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { decode, hits, } from '../src/buildings.js';
-import { runwayFrame } from '../src/elevation.js';
-import airports from '../src/airports.json' with { type: 'json' };
+import { decode, hits } from '../src/buildings.js';
+import airports, { runwayFrame } from '../src/airports.js';
 
 test('collision uses the rotated footprint and the roof height', () => {
   const b = { x: 100, y: 100, hl: 30, hw: 5, h: 20, a: Math.PI / 2, base: 1000 };
@@ -21,7 +20,7 @@ for (const a of airports) {
       const [i, j] = key.split(',').map(Number), cos = Math.cos((i / 100 + 0.005) * Math.PI / 180);
       assert.equal(first, total); total += count;
       for (let n = first; n < first + count; n++) {
-        const b = decode(data, n, cos), r = runwayFrame(a.ends, i / 100 + b.y / 111195, j / 100 + b.x / (111195 * cos));
+        const b = decode(data, n, cos), r = runwayFrame(a.ends[0], i / 100 + b.y / 111195, j / 100 + b.x / (111195 * cos));
         if (b.h < 2 || b.h > 300 || (r.along > 0 && r.along < r.length && Math.abs(r.side) < a.width / 2 + 40)) assert.fail(`bad building ${key} #${n}`);
       }
     }

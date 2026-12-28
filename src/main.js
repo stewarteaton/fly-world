@@ -2,10 +2,10 @@ import '@fontsource/b612/400.css';
 import '@fontsource/b612/700.css';
 import '@fontsource/b612-mono/700.css';
 import './style.css';
-import airports from './airports.json' with { type: 'json' };
+import airports from './airports.js';
 import { createWorld } from './world.js';
 import { heightNow, height, prefetch } from './elevation.js';
-import { createPlane, step, autopilot, attitude, speed, distance, bearing, offset, clamp, GEAR_HEIGHT, RAD } from './physics.js';
+import { createPlane, step, crash, autopilot, attitude, speed, distance, bearing, offset, clamp, GEAR_HEIGHT, RAD } from './physics.js';
 import { planRoute, guidance, onFinal } from './route.js';
 import { drawHud, KT, FT } from './hud.js';
 import { startSound, updateSound, toggleMute } from './sound.js';
@@ -14,7 +14,8 @@ const $ = (id) => document.getElementById(id);
 const byId = Object.fromEntries(airports.map((a) => [a.id, a]));
 const WARPS = [1, 2, 4, 8, 16];
 
-let state = 'menu', p, route, view = 'chase', warp = 1, auto = false, ground = 0, msgUntil = 0, flown = 0, helpSeen = false;
+let state = 'menu', p, route, view = 'chase', warp = 1, ground = 0, msgUntil = 0, flown = 0, helpSeen = false;
+let cmd = null; // what the autopilot is flying, or null when the player has control
 const keys = new Set();
 
 // ---------- Menu ----------
@@ -35,7 +36,7 @@ const chosen = (name) => document.querySelector(`input[name=${name}]:checked`).v
 document.querySelectorAll('input[name=hour]').forEach((i) => { i.onchange = () => world.setHour(+i.value); });
 
 function showMenu() {
-  state = 'menu'; auto = false; keys.clear();
+  state = 'menu'; cmd = null; keys.clear(); $('menu').inert = false;
   $('menu').hidden = false; $('hud').hidden = $('end').hidden = $('help').hidden = true;
   world.setHour(+chosen('hour')); world.overview(); refreshMenu();
 }
@@ -45,39 +46,41 @@ $('helpClose').onclick = () => { $('help').hidden = true; };
 
 // ---------- Flight ----------
 async function begin() {
+  if (state === 'loading') return;
   state = 'loading';
-  $('fly').disabled = true; $('fly').textContent = 'Loading terrain';
+  $('menu').inert = true; $('fly').textContent = 'Loading terrain';
   const from = byId[$('from').value], to = byId[$('to').value];
-  const fresh = await planRoute(from, to);
-  if (state !== 'loading') return;
-  route = fresh; auto = false; warp = 1; flown = 0; keys.clear();
+  let fresh;
+  try { fresh = await planRoute(from, to); } catch {
+    showMenu();
+    $('leg').textContent = 'The terrain did not load. Check your connection, then press Fly again.';
+    return;
+  }
+  route = fresh; cmd = null; warp = 1; flown = 0; keys.clear();
   world.setPins(from.id, to.id, false);
-  world.layRunways([from, to]);
-  world.showApproach(route.approach.end, route.approach.inbound, route.approach.slope);
+  world.runways.lay([from, to]);
+  world.runways.showApproach(route.approach);
   world.resetCamera();
   world.setHour(+chosen('hour'), (from.ends[0].lon + to.ends[0].lon) / 2);
 
   // Depart from the end that points closest to the destination
   const course = bearing(from.ends[0], to.ends[0]);
-  const headings = [bearing(from.ends[0], from.ends[1]), bearing(from.ends[1], from.ends[0])];
-  const i = Math.cos((headings[0] - course) * RAD) >= Math.cos((headings[1] - course) * RAD) ? 0 : 1;
-  const start = offset(from.ends[i], headings[i], 60);
+  const [a, b] = from.ends, end = Math.cos((a.heading - course) * RAD) >= 0 ? a : b, start = offset(end, end.heading, 60);
   await height(start.lat, start.lon).catch(() => {});
   if (chosen('start') === 'runway') {
-    p = createPlane({ ...start, alt: from.ends[i].elev + GEAR_HEIGHT, heading: headings[i], onGround: true });
+    p = createPlane({ ...start, alt: end.elev + GEAR_HEIGHT, heading: end.heading, onGround: true });
   } else {
     const nearby = Math.max(...route.terrain.slice(0, 10));
-    p = createPlane({ ...start, alt: Math.max(from.ends[i].elev + 900, nearby + 500), heading: course, speed: 120, throttle: 0.7 });
+    p = createPlane({ ...start, alt: Math.max(end.elev + 900, nearby + 500), heading: course, speed: 120, throttle: 0.7 });
   }
-  ground = heightNow(p.lat, p.lon) ?? from.ends[i].elev;
+  ground = heightNow(p.lat, p.lon) ?? end.elev;
   $('end').hidden = true; $('menu').hidden = true; $('hud').hidden = false;
   world.follow(p, view, 1);
   say('Loading terrain', 30);
   await world.waitForTiles(9000);
-  if (state !== 'loading') return;
   state = 'flying';
   if (!helpSeen) { $('help').hidden = false; helpSeen = true; $('helpClose').focus(); }
-  say(p.onGround ? `Runway ${from.ends[i].name}. Hold R for throttle, then S to lift off at 110 knots.` : 'You have control. Press P for autopilot.', 9);
+  say(p.onGround ? `Runway ${end.name}. Hold R for throttle, then S to lift off at 110 knots.` : 'You have control. Press P for autopilot.', 9);
 }
 
 function say(text, secs = 4, warn = false) {
@@ -85,13 +88,24 @@ function say(text, secs = 4, warn = false) {
 }
 
 function finish(title, text) {
-  state = 'ended'; auto = false; keys.clear();
+  state = 'ended'; cmd = null; keys.clear();
   $('endTitle').textContent = title; $('endText').textContent = text; $('end').hidden = false; $('again').focus();
 }
 
-function setAuto(on) {
-  auto = on;
-  if (on) { p.flaps = 0; p.brake = false; route.phase = 'enroute'; }
+function takeControl() { cmd = null; say('Autopilot off, you have control.'); }
+
+/** Ask the route what to fly next; near the runway it answers null and the player takes over. */
+function steer() {
+  cmd = guidance(route, p);
+  if (cmd) return;
+  warp = 1; p.throttle = 0.3; p.elevator = p.aileron = 0; p.flaps = 1;
+  say(`Runway ${route.approach.end.name} is straight ahead. You have control: follow the dashed line, cross the runway edge near 110 knots.`, 12);
+}
+
+function engageAutopilot() {
+  p.flaps = 0; route.phase = 'enroute';
+  say(`Autopilot is flying to ${route.to.city}. Press T to speed up time.`, 6);
+  steer();
 }
 
 const groundAt = (lat, lon) => (ground = heightNow(lat, lon) ?? ground);
@@ -101,10 +115,10 @@ const approach = (cur, want, dt, rate) => cur + (want - cur) * (1 - Math.exp(-dt
 function readControls(dt) {
   const stick = (neg, pos) => (down(...pos) ? 1 : 0) - (down(...neg) ? 1 : 0);
   const elev = stick(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']), ail = stick(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']), rud = stick(['KeyQ'], ['KeyE']);
-  if (auto && (elev || ail)) { setAuto(false); say('Autopilot off, you have control.'); }
+  if (cmd && (elev || ail)) takeControl();
   p.throttle = clamp(p.throttle + stick(['KeyF'], ['KeyR']) * dt * 0.5, 0, 1);
   p.brake = keys.has('Space');
-  if (auto) return;
+  if (cmd) return;
   const ease = (cur, want, rate) => { const v = approach(cur, want, dt, want ? rate : rate * 2); return Math.abs(v) < 0.02 && !want ? 0 : v; };
   p.elevator = ease(p.elevator, elev, 4); p.aileron = ease(p.aileron, ail, 5); p.rudder = ease(p.rudder, rud, 5);
 }
@@ -112,16 +126,10 @@ function readControls(dt) {
 function fly(dt) {
   readControls(dt);
   const steps = Math.max(1, Math.ceil(dt * warp * 60)), h = dt * warp / steps;
-  if (!auto && warp > 1 && p.alt - ground < 250) { warp = 1; say('Time back to normal near the ground.'); }
+  if (!cmd && warp > 1 && p.alt - ground < 250) { warp = 1; say('Time back to normal near the ground.'); }
   for (let i = 0; i < steps && !p.crashed; i++) {
-    if (auto && i % 6 === 0) {
-      const g = guidance(route, p);
-      if (!g) {
-        setAuto(false); warp = 1; p.throttle = 0.3; p.elevator = p.aileron = 0; p.flaps = 1;
-        say(`Runway ${route.approach.end.name} is straight ahead. You have control: follow the dashed line, cross the runway edge near 110 knots.`, 12);
-      } else Object.assign(p, { cmd: g });
-    }
-    if (auto) autopilot(p, p.cmd.course, p.cmd.alt, p.cmd.speed);
+    if (cmd && i % 6 === 0) steer();
+    if (cmd) autopilot(p, cmd.course, cmd.alt, cmd.speed);
     step(p, h, groundAt);
     flown += h;
   }
@@ -129,7 +137,7 @@ function fly(dt) {
   prefetch(p.lat, p.lon); prefetch(ahead.lat, ahead.lon); prefetch(ahead.lat, ahead.lon, 10);
   world.updateClouds(p);
   world.buildings.update(p, dt);
-  if (p.alt - ground < 320 && world.buildings.collide(p)) { p.crashed = 'Hit a building'; p.v = [0, 0, 0]; }
+  if (p.alt - ground < 320 && world.buildings.collide(p)) crash(p, 'Hit a building');
 
   if (p.crashed) return finish('Crashed', `${p.crashed}, ${Math.round(distance(p, route.to.ends[0]) / 1000)} km from ${route.to.city}.`);
   if (p.touchdown && p.onGround && speed(p) < 1.5 && flown > 30) {
@@ -138,7 +146,7 @@ function fly(dt) {
     if (at === route.to) finish(`Welcome to ${route.to.city}`, `${feel}, at ${fpm} ft/min and ${Math.round(p.touchdown.speed * KT)} knots. Flight time ${Math.round(flown / 60)} minutes.`);
   }
   if (p.stalled) say('Stall: nose down, add power', 0.5, true);
-  else if (!p.onGround && !auto && onFinal(route, p).dist > 6000) {
+  else if (!p.onGround && !cmd && onFinal(route, p).dist > 6000) {
     const q = offset(p, attitude(p).heading, speed(p) * 12), gh = heightNow(q.lat, q.lon) ?? 0;
     if (p.alt + p.v[2] * 12 < gh + 40) say('Terrain ahead: pull up', 0.5, true);
   }
@@ -160,13 +168,13 @@ addEventListener('keydown', (e) => {
     case 'KeyM': say(toggleMute() ? 'Sound off' : 'Sound on', 1.5); break;
     case 'Backspace': begin(); break;
     case 'KeyT':
-      if (!auto && p.alt - ground < 250) say('Climb above 820 feet, or use autopilot, to speed up time.');
+      if (!cmd && p.alt - ground < 250) say('Climb above 820 feet, or use autopilot, to speed up time.');
       else warp = WARPS[(WARPS.indexOf(warp) + 1) % WARPS.length];
       break;
     case 'KeyP':
-      if (auto) { setAuto(false); say('Autopilot off, you have control.'); }
+      if (cmd) takeControl();
       else if (p.onGround || p.alt - ground < 60) say('Climb above 200 feet first.');
-      else { setAuto(true); say(`Autopilot is flying to ${route.to.city}. Press T to speed up time.`, 6); }
+      else engageAutopilot();
   }
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
@@ -199,11 +207,11 @@ world.scene.preUpdate.addEventListener(() => {
   if (running && dt > 0) fly(dt);
   if (state === 'flying' || state === 'ended') {
     world.follow(p, view, dt);
-    drawHud({ p, route, ground, warp, auto, view, target: auto && p.cmd ? p.cmd.course : bearing(p, route.approach.end) });
+    drawHud({ p, route, ground, warp, cmd, view });
   }
   if (now > msgUntil && $('msg').textContent) $('msg').textContent = '';
   updateSound(p?.throttle ?? 0, p ? speed(p) : 0, running);
 });
 
 showMenu();
-if (import.meta.env.DEV) window.sim = { get p() { return p; }, get route() { return route; }, get state() { return state; }, world, set warp(w) { warp = w; }, setAuto };
+if (import.meta.env.DEV) window.sim = { get p() { return p; }, get route() { return route; }, get state() { return state; }, world, get cmd() { return cmd; } };
