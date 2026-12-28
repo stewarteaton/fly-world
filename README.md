@@ -44,3 +44,8 @@ site's address before publishing.
 ### Rebuilding the data
 
 `scripts/airports.py` rebuilds the airport list and `scripts/buildings.py` the building files. Usage is at the top of each.
+
+## Licence
+
+The code is [MIT](LICENSE). The building data, aircraft model and imagery keep their own licences, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
