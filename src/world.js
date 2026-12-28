@@ -50,7 +50,7 @@ export async function createWorld(container, credits) {
     scene.imageryLayers.add(new C.ImageryLayer(new C.UrlTemplateImageryProvider({
       url: `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(key)}`,
       maximumLevel: 19, credit: new C.Credit('Powered by <a href="https://www.esri.com" target="_blank">Esri</a>: Esri, Maxar, Earthstar Geographics, and the GIS User Community', true),
-    }), { minimumTerrainLevel: 13 }));
+    }), { minimumTerrainLevel: 13, brightness: 1.28, gamma: 1.12, saturation: 1.08 }));
   } else // Sentinel-2 is 10 m per pixel, so add neutral grain up close to keep a sense of speed near the ground.
   scene.imageryLayers.add(new C.ImageryLayer(new C.UrlTemplateImageryProvider({ url: grainTile(), maximumLevel: 17 }), { minimumTerrainLevel: 14, alpha: 0.55 }));
   globe.baseColor = C.Color.fromCssColorString('#0b2233');

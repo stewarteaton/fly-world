@@ -14,7 +14,7 @@ const latOf = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) / R
 
 // Radar elevation picks up Panama City's towers as steep little hills along the bay. Remove bumps
 // narrower than about 300 m there (a morphological opening: local minimum, then local maximum).
-const TOWERS = { w: -79.545, e: -79.475, s: 8.962, n: 9.02 };
+const TOWERS = { w: -79.542, e: -79.475, s: 8.945, n: 9.02 };
 export function flattenTowers(h, z, x, y) {
   const c0 = (tileX(TOWERS.w, z) - x) * SIZE, c1 = (tileX(TOWERS.e, z) - x) * SIZE;
   const r0 = (tileY(TOWERS.n, z) - y) * SIZE, r1 = (tileY(TOWERS.s, z) - y) * SIZE;
