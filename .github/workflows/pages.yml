@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # Visible to every visitor once built: use a basemap-only key restricted to the site's address
+          VITE_ARCGIS_KEY: ${{ secrets.VITE_ARCGIS_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
