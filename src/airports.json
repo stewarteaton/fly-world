@@ -1,0 +1,282 @@
+[
+ {
+  "id": "MGGT",
+  "city": "Guatemala City",
+  "country": "Guatemala",
+  "width": 60,
+  "ends": [
+   {
+    "name": "02",
+    "lat": 14.5704,
+    "lon": -90.531601,
+    "elev": 1488.6
+   },
+   {
+    "name": "20",
+    "lat": 14.5961,
+    "lon": -90.5233,
+    "elev": 1509.4
+   }
+  ]
+ },
+ {
+  "id": "MGTK",
+  "city": "Flores / Tikal",
+  "country": "Guatemala",
+  "width": 45,
+  "ends": [
+   {
+    "name": "11",
+    "lat": 16.918699,
+    "lon": -89.879501,
+    "elev": 124.1
+   },
+   {
+    "name": "29",
+    "lat": 16.909,
+    "lon": -89.853203,
+    "elev": 117.3
+   }
+  ]
+ },
+ {
+  "id": "MZBZ",
+  "city": "Belize City",
+  "country": "Belize",
+  "width": 45,
+  "ends": [
+   {
+    "name": "07",
+    "lat": 17.5369,
+    "lon": -88.318123,
+    "elev": 4.3
+   },
+   {
+    "name": "25",
+    "lat": 17.542871,
+    "lon": -88.291046,
+    "elev": 4.6
+   }
+  ]
+ },
+ {
+  "id": "MSSS",
+  "city": "San Salvador",
+  "country": "El Salvador",
+  "width": 45,
+  "ends": [
+   {
+    "name": "15",
+    "lat": 13.7085,
+    "lon": -89.124496,
+    "elev": 609.0
+   },
+   {
+    "name": "33",
+    "lat": 13.6905,
+    "lon": -89.115303,
+    "elev": 616.0
+   }
+  ]
+ },
+ {
+  "id": "MHLM",
+  "city": "San Pedro Sula",
+  "country": "Honduras",
+  "width": 45,
+  "ends": [
+   {
+    "name": "04",
+    "lat": 15.4423,
+    "lon": -87.932602,
+    "elev": 27.7
+   },
+   {
+    "name": "22",
+    "lat": 15.4616,
+    "lon": -87.915703,
+    "elev": 25.3
+   }
+  ]
+ },
+ {
+  "id": "MHTG",
+  "city": "Tegucigalpa",
+  "country": "Honduras",
+  "width": 45,
+  "ends": [
+   {
+    "name": "02",
+    "lat": 14.0529,
+    "lon": -87.220001,
+    "elev": 1017.1
+   },
+   {
+    "name": "20",
+    "lat": 14.0688,
+    "lon": -87.214401,
+    "elev": 996.1
+   }
+  ]
+ },
+ {
+  "id": "MHLC",
+  "city": "La Ceiba",
+  "country": "Honduras",
+  "width": 45,
+  "ends": [
+   {
+    "name": "07",
+    "lat": 15.7372,
+    "lon": -86.865997,
+    "elev": 14.0
+   },
+   {
+    "name": "25",
+    "lat": 15.7478,
+    "lon": -86.840103,
+    "elev": 16.2
+   }
+  ]
+ },
+ {
+  "id": "MHRO",
+  "city": "Roatán",
+  "country": "Honduras",
+  "width": 45,
+  "ends": [
+   {
+    "name": "07",
+    "lat": 16.312599,
+    "lon": -86.532501,
+    "elev": 2.7
+   },
+   {
+    "name": "25",
+    "lat": 16.3211,
+    "lon": -86.513397,
+    "elev": 5.2
+   }
+  ]
+ },
+ {
+  "id": "MNMG",
+  "city": "Managua",
+  "country": "Nicaragua",
+  "width": 45,
+  "ends": [
+   {
+    "name": "10",
+    "lat": 12.1427,
+    "lon": -86.179298,
+    "elev": 59.1
+   },
+   {
+    "name": "28",
+    "lat": 12.1402,
+    "lon": -86.156998,
+    "elev": 58.5
+   }
+  ]
+ },
+ {
+  "id": "MRLB",
+  "city": "Liberia",
+  "country": "Costa Rica",
+  "width": 45,
+  "ends": [
+   {
+    "name": "07",
+    "lat": 10.5891,
+    "lon": -85.556297,
+    "elev": 75.9
+   },
+   {
+    "name": "25",
+    "lat": 10.5975,
+    "lon": -85.532501,
+    "elev": 82.0
+   }
+  ]
+ },
+ {
+  "id": "MROC",
+  "city": "San José",
+  "country": "Costa Rica",
+  "width": 46,
+  "ends": [
+   {
+    "name": "07",
+    "lat": 9.989,
+    "lon": -84.221901,
+    "elev": 894.9
+   },
+   {
+    "name": "25",
+    "lat": 9.99885,
+    "lon": -84.1959,
+    "elev": 928.1
+   }
+  ]
+ },
+ {
+  "id": "MPBO",
+  "city": "Bocas del Toro",
+  "country": "Panama",
+  "width": 26,
+  "ends": [
+   {
+    "name": "08",
+    "lat": 9.34048,
+    "lon": -82.257698,
+    "elev": 2.1
+   },
+   {
+    "name": "26",
+    "lat": 9.34123,
+    "lon": -82.244003,
+    "elev": 2.1
+   }
+  ]
+ },
+ {
+  "id": "MPDA",
+  "city": "David",
+  "country": "Panama",
+  "width": 45,
+  "ends": [
+   {
+    "name": "04",
+    "lat": 8.379919,
+    "lon": -82.443703,
+    "elev": 10.7
+   },
+   {
+    "name": "22",
+    "lat": 8.398438,
+    "lon": -82.429169,
+    "elev": 27.1
+   }
+  ]
+ },
+ {
+  "id": "MPTO",
+  "city": "Panama City",
+  "country": "Panama",
+  "width": 45,
+  "ends": [
+   {
+    "name": "03R",
+    "lat": 9.04757,
+    "lon": -79.3927,
+    "elev": 6.7
+   },
+   {
+    "name": "21L",
+    "lat": 9.07156,
+    "lon": -79.378998,
+    "elev": 11.0
+   }
+  ]
+ }
+]

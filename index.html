@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isthmus: a Central America flight sim</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffb000' d='M3 14 29 4 19 28l-4-10z'/></svg>">
+<link rel="stylesheet" href="/cesium/Widgets/CesiumWidget/CesiumWidget.css">
+<script>window.CESIUM_BASE_URL = '/cesium/';</script>
+<script src="/cesium/Cesium.js"></script>
+</head>
+<body>
+<div id="globe"></div>
+
+<form id="menu">
+  <h1>Isthmus</h1>
+  <p class="lede">Fly between the cities of Central America over real terrain and satellite imagery.</p>
+  <label>From <select id="from"></select></label>
+  <label>To <select id="to"></select></label>
+  <p id="leg"></p>
+  <fieldset><legend>Start</legend>
+    <label><input type="radio" name="start" value="runway" checked><span>On the runway</span></label>
+    <label><input type="radio" name="start" value="air"><span>In the air</span></label>
+  </fieldset>
+  <fieldset><legend>Light</legend>
+    <label><input type="radio" name="hour" value="6.7"><span>Morning</span></label>
+    <label><input type="radio" name="hour" value="10.5" checked><span>Midday</span></label>
+    <label><input type="radio" name="hour" value="17.5"><span>Sunset</span></label>
+  </fieldset>
+  <button id="fly" type="submit" disabled>Loading map</button>
+</form>
+
+<div id="hud" hidden>
+  <canvas id="tape" aria-hidden="true"></canvas>
+  <canvas id="ladder" aria-hidden="true"></canvas>
+  <div class="gauge left"><b id="spd">0</b><i>knots</i><em id="thr"></em><em id="cfg"></em></div>
+  <div class="gauge right"><b id="alt">0</b><i>feet</i><em id="vs"></em><em id="agl"></em></div>
+  <div id="papi" hidden><u></u><u></u><u></u><u></u><span id="papiText"></span></div>
+  <div id="flags"></div>
+  <div id="msg" role="status"></div>
+  <div id="strip"><div class="ends"><span id="sFrom"></span><span id="sMid"></span><span id="sTo"></span></div><canvas id="profile"></canvas></div>
+</div>
+
+<section id="help" hidden>
+  <h2>Controls</h2>
+  <dl>
+    <dt>↓ / S</dt><dd>Nose up</dd><dt>↑ / W</dt><dd>Nose down</dd><dt>← → / A D</dt><dd>Bank</dd><dt>Q E</dt><dd>Rudder, steer on ground</dd>
+    <dt>R F</dt><dd>Throttle up, down</dd><dt>V</dt><dd>Flaps</dd><dt>Space</dt><dd>Brakes</dd>
+    <dt>P</dt><dd>Autopilot to destination</dd><dt>T</dt><dd>Time ×1 to ×16</dd>
+    <dt>C</dt><dd>Chase or cockpit view</dd><dt>Drag, scroll</dt><dd>Look around, zoom</dd><dt>L</dt><dd>Place names</dd><dt>M</dt><dd>Sound</dd>
+    <dt>Backspace</dt><dd>Restart flight</dd><dt>Esc</dt><dd>Back to map</dd><dt>H</dt><dd>Show or hide this, pauses</dd>
+  </dl>
+  <p>To take off, hold R for full throttle, then hold S gently at 110 knots.</p>
+  <button type="button" id="helpClose">Continue</button>
+</section>
+
+<section id="end" hidden><h2 id="endTitle"></h2><p id="endText"></p><button type="button" id="again">Fly it again</button><button type="button" id="back" class="quiet">Choose another route</button></section>
+<div id="credits"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

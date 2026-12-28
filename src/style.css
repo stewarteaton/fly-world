@@ -1,0 +1,54 @@
+:root { --ink: #0c1a24; --amber: #ffb000; --paper: #f3f6f7; font-family: B612, sans-serif; color: var(--paper); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); overflow: hidden; }
+#globe, #globe .cesium-widget, #globe canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+h1, h2, p { margin: 0; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+#menu { position: fixed; inset: 0 auto 0 0; width: min(380px, 100vw); padding: 40px 32px 48px; overflow-y: auto; background: rgb(12 26 36 / .9); display: flex; flex-direction: column; gap: 18px; }
+#menu h1 { font-size: 44px; line-height: 1; letter-spacing: -.02em; }
+.lede { line-height: 1.5; color: #c3d0d7; margin-bottom: 10px; text-wrap: pretty; }
+#menu > label { display: grid; gap: 6px; font-size: 14px; color: #c3d0d7; }
+select { appearance: none; font-size: 18px; color: var(--paper); background: transparent; border: 0; border-bottom: 1px solid #5c7483; border-radius: 0; padding: 6px 0 8px; cursor: pointer; }
+select option { color: #111; }
+#leg { font-size: 14px; color: var(--amber); min-height: 1.4em; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; }
+legend { font-size: 14px; color: #c3d0d7; margin-bottom: 8px; }
+fieldset label { flex: 1; cursor: pointer; }
+fieldset input { position: absolute; opacity: 0; }
+fieldset span { display: block; text-align: center; font-size: 14px; padding: 9px 4px; border: 1px solid #405866; margin-left: -1px; }
+fieldset input:checked + span { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+fieldset input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: 2px; }
+button { border: 0; background: var(--amber); color: var(--ink); font-weight: 700; padding: 14px 20px; cursor: pointer; border-radius: 3px; }
+button:hover { background: #ffc13d; }
+button:disabled { background: #405866; color: #c3d0d7; cursor: wait; }
+button.quiet { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px #5c7483; }
+#fly { margin-top: 10px; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgb(0 0 0 / .75); font-variant-numeric: tabular-nums; }
+#tape { position: absolute; top: 14px; left: 50%; translate: -50% 0; width: 420px; max-width: 90vw; height: 52px; }
+#ladder { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gauge { position: absolute; top: 42%; display: grid; gap: 3px; min-width: 120px; }
+.gauge.left { left: 28px; } .gauge.right { right: 28px; text-align: right; }
+.gauge b { font: 700 40px/1 "B612 Mono", monospace; } .gauge i, .gauge em { font-style: normal; font-size: 14px; }
+.gauge em { margin-top: 4px; }
+#flags { position: absolute; top: 76px; left: 50%; translate: -50% 0; font-size: 14px; color: var(--amber); white-space: nowrap; }
+#msg { position: absolute; top: 24%; left: 50%; translate: -50% 0; font-size: 19px; text-align: center; max-width: 34em; width: 90vw; line-height: 1.4; }
+#msg.warn { color: #ff6b57; font-weight: 700; }
+#papi { position: absolute; right: 28px; top: 62%; display: flex; gap: 7px; align-items: center; }
+#papi u { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgb(0 0 0 / .6); } #papi u.red { background: #f0392b; }
+#papi span { font-size: 14px; margin-left: 5px; }
+#strip { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 28px 24px; background: linear-gradient(transparent, rgb(6 14 20 / .72) 45%); }
+.ends { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+#profile { width: 100%; height: 58px; display: block; }
+
+#help, #end { position: fixed; top: 50%; left: 50%; translate: -50% -50%; width: min(480px, 94vw); max-height: 92vh; overflow: auto; background: rgb(12 26 36 / .95); padding: 28px 32px; }
+#help h2, #end h2 { font-size: 26px; margin-bottom: 14px; }
+#help p, #end p { line-height: 1.5; margin-bottom: 20px; color: #c3d0d7; }
+dl { display: grid; grid-template-columns: 9em 1fr; gap: 7px 12px; margin: 0 0 18px; font-size: 14px; } dt { font-weight: 700; } dd { margin: 0; color: #c3d0d7; }
+#end button { margin-right: 10px; }
+#credits { width: min(900px, 60vw); text-align: right; position: fixed; right: 8px; bottom: 3px; font-size: 10px; color: #dfe7ea; }
+#credits a { color: inherit; } #credits .cesium-credit-logoContainer img { height: 14px; }
+#credits > div, #credits .cesium-credit-textContainer { display: inline; position: static; }
