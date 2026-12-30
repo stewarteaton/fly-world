@@ -1,5 +1,7 @@
 # Fly World
 
+**[Play it in your browser](https://fly.stewarteaton.dev)** (needs a keyboard)
+
 A browser flight sim over real geography. Pick two of 14 Central American cities, take off, and fly between them over
 real terrain, satellite imagery and 2.3 million real building footprints. No API keys needed.
 
